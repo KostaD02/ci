@@ -26,7 +26,7 @@ on:
         type: string
         default: gh-pages
       preview-comment:
-        description: Let the preview action post its own comment.
+        description: Post a comment on the PR with a link to the preview.
         required: false
         type: boolean
         default: false
@@ -69,6 +69,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Detect hash format
+        id: git
+        run: echo "format=$(git rev-parse --show-object-format)" >> "$GITHUB_OUTPUT"
+
       - uses: KostaD02/ci/.github/actions/setup@v1
         with:
           node-version: ${{ inputs.node-version }}
@@ -98,12 +102,37 @@ jobs:
         run: ${{ inputs.run }}
 
       - name: Deploy PR preview
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.git.outputs.format == 'sha1'
         uses: rossjrw/pr-preview-action@v1
         with:
           source-dir: ${{ inputs.folder }}
           action: deploy
           comment: ${{ inputs.preview-comment }}
+
+      # ? pr-preview-action only accepts 40-character hashes, a SHA-256 repository deploys the same folder directly
+      - name: Deploy PR preview (SHA-256)
+        if: github.event_name == 'pull_request' && steps.git.outputs.format != 'sha1'
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: ${{ inputs.branch }}
+          folder: ${{ inputs.folder }}
+          target-folder: pr-preview/pr-${{ github.event.pull_request.number }}
+          commit-message: Deploy preview for PR ${{ github.event.pull_request.number }}
+          force: false
+
+      - name: Comment PR preview (SHA-256)
+        if: >-
+          github.event_name == 'pull_request' && steps.git.outputs.format != 'sha1' &&
+          inputs.preview-comment
+        uses: KostaD02/ci/.github/actions/sticky-comment@v1
+        with:
+          marker: "<!-- pages-preview -->"
+          body: |
+            ## 🔎 PR preview
+
+            **[Preview for this branch](https://${{ github.repository_owner }}.github.io${{ steps.base.outputs.value }})**
+
+            Rebuilt on every push, removed when the PR closes.
 
       - name: Deploy to Pages
         if: github.event_name == 'push'
