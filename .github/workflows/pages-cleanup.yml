@@ -19,7 +19,29 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Detect hash format
+        id: git
+        run: echo "format=$(git rev-parse --show-object-format)" >> "$GITHUB_OUTPUT"
+
       - name: Remove PR preview
+        if: steps.git.outputs.format == 'sha1'
         uses: rossjrw/pr-preview-action@v1
         with:
           action: remove
+
+      # ? pr-preview-action only accepts 40-character hashes, a SHA-256 repository removes the folder directly
+      - name: Create an empty folder
+        id: empty
+        if: steps.git.outputs.format != 'sha1'
+        run: echo "path=$(mktemp -d)" >> "$GITHUB_OUTPUT"
+
+      # ? an empty folder deployed over the preview deletes it, the same way pr-preview-action does
+      - name: Remove PR preview (SHA-256)
+        if: steps.git.outputs.format != 'sha1'
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: ${{ steps.empty.outputs.path }}
+          target-folder: pr-preview/pr-${{ github.event.pull_request.number }}
+          commit-message: Remove preview for PR ${{ github.event.pull_request.number }}
+          force: false
