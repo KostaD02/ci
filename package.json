@@ -1,6 +1,6 @@
 {
   "name": "ci",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Reusable GitHub Actions workflows for my repositories",
   "repository": {
     "type": "git",

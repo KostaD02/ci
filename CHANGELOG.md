@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.1](https://github.com/KostaD02/ci/compare/v1...v1.2.1) (2026-12-29)
+
+### Bug Fixes
+
+* deploy pages previews on sha-256 repositories ([#31](https://github.com/KostaD02/ci/issues/31)) ([edeb86f](https://github.com/KostaD02/ci/commit/edeb86f3e92724b6db3b58a8efa5716f1ae87f1d))
+
 ## [1.2.0](https://github.com/KostaD02/ci/compare/v1...v1.2.0) (2026-11-08)
 
 ### Features
