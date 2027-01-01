@@ -122,7 +122,7 @@ jobs:
           if-no-files-found: error
 
       - name: Comment report on PR
-        if: github.event_name == 'pull_request' && inputs.comment-file != ''
+        if: inputs.comment-file != '' && github.event.pull_request.head.repo.full_name == github.repository
         uses: KostaD02/ci/.github/actions/sticky-comment@v1
         with:
           marker: ${{ inputs.comment-marker }}
