@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.2](https://github.com/KostaD02/ci/compare/v1...v1.2.2) (2027-01-01)
+
+### Bug Fixes
+
+* skip report comment for forks ([#32](https://github.com/KostaD02/ci/issues/32)) ([76880a8](https://github.com/KostaD02/ci/commit/76880a8e4aa922d2cb3a0d9ab799bd2671a5741e))
+
 ## [1.2.1](https://github.com/KostaD02/ci/compare/v1...v1.2.1) (2026-12-29)
 
 ### Bug Fixes
